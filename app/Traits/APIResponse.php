@@ -1,29 +1,49 @@
 <?php
+
 namespace App\Traits;
-use Illuminate\Http\JsonResponse;
+
 trait APIResponse
 {
-    protected function successResponse($data, $message = 'Success', $code = 200): JsonResponse
-    {
-        return response()->json([
-            'status' => 'success',
-            'message' => $message,
-            'data' => $data,
-        ], $code);
-    }
-
-    protected function errorResponse($message = 'Error', $code = 400, $errors = null): JsonResponse
+    /**
+     * Success response method.
+     *
+     * @param mixed $result
+     * @param string $message
+     * @param int $code
+     * @return \Illuminate\Http\JsonResponse
+     */
+    protected function sendResponse($result, string $message, int $code = 200)
     {
         $response = [
-            'status' => 'error',
+            'success' => true,
+            'data'    => $result,
             'message' => $message,
         ];
 
-        if ($errors) {
-            $response['errors'] = $errors;
+        return response()->json($response, $code);
+    }
+
+    /**
+     * Error response method.
+     *
+     * @param string $error
+     * @param mixed $errorMessages
+     * @param int $code
+     * @return \Illuminate\Http\JsonResponse
+     */
+    protected function sendError(string $error, $errorMessages = null, int $code = 404)
+    {
+        $response = [
+            'success' => false,
+            'message' => $error,
+        ];
+
+        if (!is_null($errorMessages)) {
+            $response['data'] = $errorMessages;
         }
 
         return response()->json($response, $code);
     }
 }
+
 ?>
