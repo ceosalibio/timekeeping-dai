@@ -25,4 +25,14 @@ class WorkSuspension extends Model
         'created_by',
         'updated_by',
     ];
+
+    public function schedule()
+    {
+        return $this->hasMany(Schedule::class, 'work_suspended');
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(User::class, 'employee_id');
+    }
 }

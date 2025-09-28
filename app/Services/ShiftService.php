@@ -6,14 +6,18 @@ use Illuminate\Support\Facades\Validator;
 use InvalidArgumentException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\Shift;
+use App\Services\AuditTrailService;
+use Carbon\Carbon;
 
 class ShiftService
 {
     protected ShiftRepository $shiftRepository;
+    protected AuditTrailService $auditTrailService;
 
-    public function __construct(ShiftRepository $shiftRepository)
+    public function __construct(ShiftRepository $shiftRepository, AuditTrailService $auditTrailService)
     {
         $this->shiftRepository = $shiftRepository;
+        $this->auditTrailService = $auditTrailService;
     }
 
     /**
@@ -122,7 +126,19 @@ class ShiftService
             $data['break_out'] = null;
         }
 
-        return $this->shiftRepository->createShift($data);
+        $shift = $this->shiftRepository->createShift($data);
+
+        // Log the creation event
+         $this->auditTrailService->log(
+            'created',
+            'Shift',
+            'Created a new shift with ID: ' . $shift->id,
+            null, // No old values for creation
+            $data  // New values are the input data
+        );
+
+
+        return $shift;
     }
 
     /**
@@ -135,11 +151,51 @@ class ShiftService
     {
         // Validate shift times
         if (isset($data['time_in'], $data['time_out'])) {
-            $timeIn = strtotime($data['time_in']);
-            $timeOut = strtotime($data['time_out']);
-            
-            if ($timeOut <= $timeIn) {
-                throw new InvalidArgumentException('Time out must be after time in');
+            try {
+                // Parse times without date first
+                $timeIn = Carbon::parse($data['time_in']);
+                $timeOut = Carbon::parse($data['time_out']);
+                
+                // Set base date for both times
+                $baseDate = Carbon::today();
+                $timeIn->setDate($baseDate->year, $baseDate->month, $baseDate->day);
+                $timeOut->setDate($baseDate->year, $baseDate->month, $baseDate->day);
+                
+                // Add a day to time_out if it's before time_in (overnight shift)
+                if ($timeOut->format('H:i') <= $timeIn->format('H:i')) {
+                    $timeOut->addDay();
+                }
+
+                // Calculate duration
+                $durationInHours = $timeIn->diffInHours($timeOut);
+
+                // Debug logging
+                \Log::info('Shift time validation:', [
+                    'time_in_raw' => $data['time_in'],
+                    'time_out_raw' => $data['time_out'],
+                    'time_in_parsed' => $timeIn->format('Y-m-d H:i'),
+                    'time_out_parsed' => $timeOut->format('Y-m-d H:i'),
+                    'duration' => $durationInHours,
+                    'is_overnight' => $timeOut->format('H:i') <= $timeIn->format('H:i')
+                ]);
+
+                // Store the calculated times for break validation
+                $this->shiftTimeIn = $timeIn;
+                $this->shiftTimeOut = $timeOut;
+
+                if ($durationInHours <= 0) {
+                    throw new InvalidArgumentException('Invalid shift duration');
+                }
+
+                if ($durationInHours > 24) {
+                    throw new InvalidArgumentException('Shift duration cannot exceed 24 hours');
+                }
+            } catch (\Exception $e) {
+                \Log::error('Time validation error:', [
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
+                throw new InvalidArgumentException('Invalid time format provided');
             }
         }
 
@@ -175,7 +231,24 @@ class ShiftService
     public function updateShift(int $id, array $data): ?Shift
     {
         $this->validateBusinessRules($data);
-        return $this->shiftRepository->updateShift($id, $data);
+    
+        // Get the current shift data before update
+        $oldShift = $this->shiftRepository->findShiftById($id);
+        $oldValues = $oldShift->toArray();
+        
+        // Update the shift
+        $updatedShift = $this->shiftRepository->updateShift($id, $data);
+        
+        // Log the update in audit trail
+        $this->auditTrailService->log(
+            'updated',
+            'Shift',
+            'Updated shift with ID: ' . $id,
+            $oldValues,
+            $updatedShift->toArray()
+        );
+
+        return $updatedShift;
     }
 
     /**
@@ -186,6 +259,24 @@ class ShiftService
      */
     public function deleteShift(int $id): bool
     {
-        return $this->shiftRepository->deleteShift($id);
+        // Get the current shift data before deletion
+        $shift = $this->shiftRepository->findShiftById($id);
+        $oldValues = $shift->toArray();
+        
+        // Delete the shift
+        $result = $this->shiftRepository->deleteShift($id);
+        
+        if ($result) {
+            // Log the deletion in audit trail
+            $this->auditTrailService->log(
+                'deleted',
+                'Shift',
+                'Deleted shift with ID: ' . $id,
+                $oldValues,
+                null // No new values for deletion
+            );
+        }
+
+        return $result;
     }
 }

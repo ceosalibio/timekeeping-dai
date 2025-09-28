@@ -6,14 +6,18 @@ use InvalidArgumentException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\Schedule;
 use Carbon\Carbon;
+use App\Services\AuditTrailService;
+
 
 class ScheduleService
 {
     protected ScheduleRepository $scheduleRepository;
+    protected AuditTrailService $auditTrailService;
 
-    public function __construct(ScheduleRepository $scheduleRepository)
+    public function __construct(ScheduleRepository $scheduleRepository, AuditTrailService $auditTrailService   )
     {
         $this->scheduleRepository = $scheduleRepository;
+        $this->auditTrailService = $auditTrailService;
     }
 
     /**
@@ -88,7 +92,7 @@ class ScheduleService
      */
     public function findScheduleById(int $id): ?Schedule
     {
-        return $this->scheduleRepository->find($id);
+        return $this->scheduleRepository->findScheduleById($id);
     }
 
      /**
@@ -150,7 +154,15 @@ class ScheduleService
         }
 
         // Let repository handle the bulk operations
-        return $this->scheduleRepository->createSchedule($scheduleData);
+        $result = $this->scheduleRepository->createSchedule($scheduleData);
+        $this->auditTrailService->log(
+            'created',
+            'schedule',
+            'Bulk schedule creation',
+            null,
+            $result
+        );
+        return $result;
     }
 
 
@@ -167,7 +179,22 @@ class ScheduleService
             throw new InvalidArgumentException($validator->errors()->first());
         }
 
-        return $this->scheduleRepository->updateSchedule($id, $data);
+        $oldSchedule = $this->scheduleRepository->findScheduleById($id);
+        if (!$oldSchedule) {
+            throw new InvalidArgumentException('Schedule not found');
+        }
+        $result = $this->scheduleRepository->updateSchedule($id, $data);
+
+
+        $this->auditTrailService->log(
+            'updated',
+            'schedule',
+            'Updated schedule with ID: ' . $id,
+            $oldSchedule->toArray(),
+            $result ? $result->toArray() : null
+        );
+
+        return $result;
     }
 
     /**
@@ -178,7 +205,21 @@ class ScheduleService
      */ 
     public function deleteSchedule(int $id): bool
     {
-        return $this->scheduleRepository->deleteSchedule($id);
+        $oldSchedule = $this->scheduleRepository->findScheduleById($id);
+        if (!$oldSchedule) {
+            throw new InvalidArgumentException('Schedule not found');
+        }
+
+        $result = $this->scheduleRepository->deleteSchedule($id);
+        
+        $this->auditTrailService->log(
+            'deleted',
+            'schedule',
+            'Deleted schedule with ID: ' . $id,
+            $oldSchedule->toArray(),
+            null
+        );
+        return $result;
     }
 
 }

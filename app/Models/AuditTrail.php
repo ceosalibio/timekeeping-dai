@@ -25,4 +25,9 @@ class AuditTrail extends Model
         'created_by',
         'updated_by',
     ];
+
+    protected $casts = [
+        'old_values' => 'array',
+        'new_values' => 'array',
+    ];
 }

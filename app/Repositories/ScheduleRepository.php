@@ -182,4 +182,22 @@ class ScheduleRepository
         }
         return false;
     }
+
+    /**
+     * Get schedules for an employee within a date range
+     *
+     * @param string $employeeId
+     * @param string $startDate
+     * @param string $endDate
+     * @return Collection
+     */
+    public function getSchedulesByEmployeeAndDateTimeIn(string $employeeId, string $startDate)
+    {   
+        $timestamp = strtotime($startDate);
+        $startDate = date('Y-m-d', $timestamp);
+        return Schedule::with('shift')
+            ->where('employee_id', $employeeId)
+            ->where('schedule_date', $startDate)
+            ->first();
+    }
 }

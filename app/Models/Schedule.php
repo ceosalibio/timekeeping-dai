@@ -32,8 +32,26 @@ class Schedule extends Model
         return $this->belongsTo(Shift::class);
     }
 
+    public function workSuspension()
+    {
+        return $this->belongsTo(WorkSuspension::class, 'work_suspended', 'id');
+    }
+
+    public function holiday()
+    {
+        return $this->belongsTo(Holiday::class, 'holiday', 'id');
+    }
+
     public function employee()
     {
         return $this->belongsTo(User::class, 'employee_id', 'employee_id');
+    }
+
+    /**
+     * Get the time entries for the schedule.
+     */
+    public function timeEntries()
+    {
+        return $this->hasMany(TimeEntry::class);
     }
 }

@@ -23,7 +23,7 @@ class StoreShiftRequest extends FormRequest
     {
         return [
             'time_in' => 'required|date_format:H:i',
-            'time_out' => 'required|date_format:H:i|after:time_in',
+            'time_out' => 'required|date_format:H:i',
             'is_no_break' => 'boolean',
             'is_remote' => 'boolean',
             'is_traverse' => 'boolean',
