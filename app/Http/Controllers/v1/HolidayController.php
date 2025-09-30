@@ -30,7 +30,7 @@ class HolidayController extends Controller
             $holidays = $this->holidayService->getAllHolidays($request->all());
             return $this->sendResponse($holidays, 'Holidays retrieved successfully');
         } catch (\Throwable $th) {
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
     
@@ -47,7 +47,7 @@ class HolidayController extends Controller
             $holiday = $this->holidayService->findHolidayById($id);
             return $this->sendResponse($holiday, 'Holiday retrieved successfully');
         } catch (\Throwable $th) {
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -64,7 +64,7 @@ class HolidayController extends Controller
             $holiday = $this->holidayService->createHoliday($request->all());
             return $this->sendResponse($holiday, 'Holiday created successfully', 201);
         } catch (\Throwable $th) {
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -82,7 +82,7 @@ class HolidayController extends Controller
             $holiday = $this->holidayService->updateHoliday($id, $request->all());
             return $this->sendResponse($holiday, 'Holiday updated successfully');
         } catch (\Throwable $th) {
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -99,7 +99,7 @@ class HolidayController extends Controller
             $deleted = $this->holidayService->deleteHoliday($id);
             return $this->sendResponse(['deleted' => $deleted], 'Holiday deleted successfully');
         } catch (\Throwable $th) {
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 }

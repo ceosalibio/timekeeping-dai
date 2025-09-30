@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('audit_trails', function (Blueprint $table) {
             $table->id();
-            $table->string('employee_id')->index()->description('Reference to users table');
-            $table->string('event')->description('Type of event (e.g., created, updated, deleted)');
-            $table->string('module')->description('The model affected by the event');
-            $table->text('description')->nullable()->description('Detailed description of the event');
-            $table->json('old_values')->nullable()->description('Previous values before the event');
-            $table->json('new_values')->nullable()->description('New values after the event');
-            $table->string('created_by')->nullable()->description('Created By');
-            $table->string('updated_by')->nullable()->description('Updated By');
+            $table->string('employee_id')->index()->comment('Reference to users table');
+            $table->string('event')->comment('Type of event (e.g., created, updated, deleted)');
+            $table->string('module')->comment('The model affected by the event');
+            $table->text('description')->nullable()->comment('Detailed description of the event');
+            $table->json('old_values')->nullable()->comment('Previous values before the event');
+            $table->json('new_values')->nullable()->comment('New values after the event');
+            $table->string('created_by')->nullable()->comment('Created By');
+            $table->string('updated_by')->nullable()->comment('Updated By');
             $table->timestamps();
             $table->softDeletes();
         });

@@ -41,7 +41,6 @@ class ScheduleRepository
 
         // Shift filter
         if (!empty($filters['shift_id'])) {
-            echo "Filtering by shift ID: " . $filters['shift_id'];
             $query->where('shift_id', $filters['shift_id']);
         }
 

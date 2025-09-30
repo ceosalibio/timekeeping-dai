@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('schedules', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('shift_id')->index()->description('Reference to shifts table');
-            $table->string('employee_id')->index()->description('Reference to users table');
-            $table->date('schedule_date')->description('Date of the schedule');
-            $table->unsignedTinyInteger('holiday')->nullable()->description('Indicates if the day is a holiday');
-            $table->unsignedTinyInteger('work_suspended')->nullable()->description('Indicates if the work is suspended');
-            $table->string('remarks')->nullable()->description('Additional remarks for the schedule');
-            $table->string('created_by')->nullable()->description('Created By');
-            $table->string('updated_by')->nullable()->description('Updated By');
+            $table->unsignedBigInteger('shift_id')->index()->comment('Reference to shifts table');
+            $table->string('employee_id')->index()->comment('Reference to users table');
+            $table->date('schedule_date')->comment('Date of the schedule');
+            $table->unsignedTinyInteger('holiday')->nullable()->comment('Indicates if the day is a holiday');
+            $table->unsignedTinyInteger('work_suspended')->nullable()->comment('Indicates if the work is suspended');
+            $table->string('remarks')->nullable()->comment('Additional remarks for the schedule');
+            $table->string('created_by')->nullable()->comment('Created By');
+            $table->string('updated_by')->nullable()->comment('Updated By');
             $table->timestamps();
             $table->softDeletes();
         });

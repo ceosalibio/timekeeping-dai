@@ -34,13 +34,14 @@ class ShiftController extends Controller
 
     public function index(Request $request)
     {
+
         try {
             $shifts = $this->shiftService->getAllShifts($request->all());
             return $this->sendResponse($shifts, 'Shifts retrieved successfully');
         } catch (\InvalidArgumentException $e) {
             return $this->sendError($e->getMessage(), null, 422);
         } catch (\Throwable $th) {
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -58,7 +59,7 @@ class ShiftController extends Controller
             return $this->sendResponse($shift, 'Shift retrieved successfully');
         } catch (\Throwable $th) {
             \Log::error('Error retrieving shift: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -77,7 +78,7 @@ class ShiftController extends Controller
             return $this->sendResponse($shift, 'Shift created successfully', 201);
         } catch (\Throwable $th) {
             \Log::error('Error creating shift: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -96,7 +97,7 @@ class ShiftController extends Controller
             return $this->sendResponse($shift, 'Shift updated successfully');
         } catch (\Throwable $th) {
             \Log::error('Error updating shift: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
    
@@ -114,7 +115,7 @@ class ShiftController extends Controller
             return $this->sendResponse(null, 'Shift deleted successfully');
         } catch (\Throwable $th) {
             \Log::error('Error deleting shift: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 }

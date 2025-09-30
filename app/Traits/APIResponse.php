@@ -36,6 +36,7 @@ trait APIResponse
         $response = [
             'success' => false,
             'message' => $error,
+            'error_code' => $code
         ];
 
         if (!is_null($errorMessages)) {
@@ -43,6 +44,14 @@ trait APIResponse
         }
 
         return response()->json($response, $code);
+    }
+
+
+    protected function getStatusCodeFromException(\Throwable $th): int
+    {
+        return $th instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface
+            ? $th->getStatusCode()
+            : 500;
     }
 }
 

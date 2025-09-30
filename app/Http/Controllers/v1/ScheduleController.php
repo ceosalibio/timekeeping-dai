@@ -40,7 +40,7 @@ class ScheduleController extends Controller
             return $this->sendError($e->getMessage(), null, 422);
         } catch (\Throwable $th) {
             \Log::error('Error retrieving schedules: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -61,7 +61,7 @@ class ScheduleController extends Controller
             return $this->sendResponse($schedule, 'Schedule retrieved successfully');
         } catch (\Throwable $th) {
             \Log::error('Error retrieving schedule: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -80,7 +80,7 @@ class ScheduleController extends Controller
             return $this->sendResponse($schedule, 'Schedule created successfully', 201);
         } catch (\Throwable $th) {
             \Log::error('Error creating schedule: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -102,7 +102,7 @@ class ScheduleController extends Controller
             return $this->sendResponse($schedule, 'Schedule updated successfully');
         } catch (\Throwable $th) {
             \Log::error('Error updating schedule: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -122,7 +122,7 @@ class ScheduleController extends Controller
             return $this->sendResponse(null, 'Schedule deleted successfully');
         } catch (\Throwable $th) {
             \Log::error('Error deleting schedule: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 }

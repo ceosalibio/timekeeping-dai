@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('work_suspensions', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->nullable()->description('Name of the work suspension reason');
-            $table->string('description')->nullable()->description('Description of the work suspension reason');
-            $table->date('date_suspended')->nullable()->description('Date when the work suspension is effective');
-            $table->time('time_suspended')->nullable()->description('Time In for the work suspension');
-            $table->boolean('is_whole_day')->default(false)->description('Indicates if the suspension is for the full day');
-            $table->boolean('is_final')->default(false)->description('Indicates if the suspension is final');
-            $table->string('created_by')->nullable()->description('Created By');
-            $table->string('updated_by')->nullable()->description('Updated By');
+            $table->string('name')->nullable()->comment('Name of the work suspension reason');
+            $table->string('description')->nullable()->comment('Description of the work suspension reason');
+            $table->date('date_suspended')->nullable()->comment('Date when the work suspension is effective');
+            $table->time('time_suspended')->nullable()->comment('Time In for the work suspension');
+            $table->boolean('is_whole_day')->default(false)->comment('Indicates if the suspension is for the full day');
+            $table->boolean('is_final')->default(false)->comment('Indicates if the suspension is final');
+            $table->string('created_by')->nullable()->comment('Created By');
+            $table->string('updated_by')->nullable()->comment('Updated By');
             $table->timestamps();
             $table->softDeletes();
         });

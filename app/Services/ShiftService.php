@@ -29,15 +29,25 @@ class ShiftService
      */
     public function getAllShifts(array $params = []): LengthAwarePaginator
     {
+
+        if (isset($params['is_remote'])) {
+            $params['is_remote'] = filter_var($params['is_remote'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        }
+        if (isset($params['is_traverse'])) {
+            $params['is_traverse'] = filter_var($params['is_traverse'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        }
+        if (isset($params['is_no_break'])) {
+            $params['is_no_break'] = filter_var($params['is_no_break'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        }
         $validator = Validator::make($params, [
-            'time_in' => 'nullable|date_format:H:i',
-            'time_out' => 'nullable|date_format:H:i',
+            'time_in' => 'nullable|date_format:H:i:s',
+            'time_out' => 'nullable|date_format:H:i:s',
             'is_no_break' => 'nullable|boolean',
             'is_remote' => 'nullable|boolean',
             'is_traverse' => 'nullable|boolean',
-            'max_time_in' => 'nullable|date_format:H:i',
-            'break_in' => 'nullable|date_format:H:i',
-            'break_out' => 'nullable|date_format:H:i',
+            'max_time_in' => 'nullable|date_format:H:i:s',
+            'break_in' => 'nullable|date_format:H:i:s',
+            'break_out' => 'nullable|date_format:H:i:s',
             'description' => 'nullable|string',
             'min_working_hours' => 'nullable|numeric',
             'color' => 'nullable|string|size:7|regex:/^#[0-9A-Fa-f]{6}$/',

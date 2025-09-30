@@ -39,7 +39,7 @@ class WorkSuspensionController extends Controller
             return $this->sendError($e->getMessage(), null, 422);
         } catch (\Throwable $th) {
             \Log::error('Error retrieving work suspensions: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -60,7 +60,7 @@ class WorkSuspensionController extends Controller
             return $this->sendResponse($workSuspension, 'Work suspension retrieved successfully');
         } catch (\Throwable $th) {
             \Log::error('Error retrieving work suspension: ' . $th->getMessage());
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -77,7 +77,7 @@ class WorkSuspensionController extends Controller
             $workSuspension = $this->workSuspensionService->createWorkSuspension($request->all());
             return $this->sendResponse($workSuspension, 'Work suspension created successfully', 201);
         } catch (\Throwable $th) {
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 
@@ -95,7 +95,7 @@ class WorkSuspensionController extends Controller
             $workSuspension = $this->workSuspensionService->updateWorkSuspension($id, $request->all());
             return $this->sendResponse($workSuspension, 'Work suspension updated successfully');
         } catch (\Throwable $th) {
-            return $this->sendError($th->getMessage(), null, 500);  
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));  
         }
     }
 
@@ -112,7 +112,7 @@ class WorkSuspensionController extends Controller
             $this->workSuspensionService->deleteWorkSuspension($id);
             return $this->sendResponse(null, 'Work suspension deleted successfully');
         } catch (\Throwable $th) {
-            return $this->sendError($th->getMessage(), null, 500);
+            return $this->sendError($th->getMessage(), null, $this->getStatusCodeFromException($th));
         }
     }
 

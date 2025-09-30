@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('leave_employees', function (Blueprint $table) {
             $table->id();
-            $table->string('employee_id')->index()->description('Reference to users table');
-            $table->float('total_leave')->default(0)->description('Total leave balance for the employee');
-            $table->float('used_leave')->default(0)->description('Total used leave by the employee');
-            $table->float('remaining_leave')->default(0)->description('Remaining leave balance for the employee');
-            $table->string('created_by')->nullable()->description('Created By');
-            $table->string('updated_by')->nullable()->description('Updated By');
+            $table->string('employee_id')->index()->comment('Reference to users table');
+            $table->float('total_leave')->default(0)->comment('Total leave balance for the employee');
+            $table->float('used_leave')->default(0)->comment('Total used leave by the employee');
+            $table->float('remaining_leave')->default(0)->comment('Remaining leave balance for the employee');
+            $table->string('created_by')->nullable()->comment('Created By');
+            $table->string('updated_by')->nullable()->comment('Updated By');
             $table->timestamps();
             $table->softDeletes();
 
